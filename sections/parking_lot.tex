@@ -1,0 +1,93 @@
+% Parking lot: material that is NOT in Paper 3. Switched off for submission (\Parkingfalse).
+% The reconstruction parts of the analysis draft sec_reconstruction.tex (25 Nov) belong to Paper 4 (OFT),
+% where they are the offline baselines. Kept here only for reference while Paper 3 is written.
+
+\section*{Parking lot: moves to Paper 4 (reconstruction)}
+
+\subsection{Reconstruction methods}
+\label{sec:recon:methods}
+
+The part is represented by a graph on the CAD mid-surface (0.5~cm nodes, edge lengths along the surface).
+We compare
+(i) nearest-sensor classification (a node is wet if its nearest sensor along the part has a filling arrival);
+(ii) interpolation of arrival times along the graph, as a stand-in for the graph method of
+Achzet~\cite{Achzet2024} \todo{replace by the original implementation if Marcel provides it};
+(iii) a travel-time (eikonal) model from the gate with one speed per shot, $t(\mathbf{x}) = t_0 + D(\mathbf{x})/v$,
+where $D$ is the shortest path on the graph; and
+(iv) variants of (iii) with a spatially varying speed field (smooth basis, speed zones, or a field that is linear
+in the in-plane coordinates). Sensors without a filling arrival enter all model fits as censored data
+(arrival later than the end of filling). The wet region at the end of filling is $t(\mathbf{x}) \le T_\mathrm{end}$.
+Accuracy is reported as the intersection over union (IoU) of predicted and true wet regions and as the distance
+of the predicted boundary to the true boundary.
+
+\subsection{Validation on synthetic fronts}
+\label{sec:recon:synthetic}
+
+Fill-time maps from filling simulations (LCMsim, single gate, uniform permeability and four race-tracking
+variants) and two designed fields (a slow sandwich pad; a distributed inlet around the pad) were sampled at the
+real sensor positions, stopped at 50, 70 and 85\,\% filled area and degraded with timing noise, ramp-type picks,
+detection lags and missed sensors as observed in the data (\SynNcases{} cases).
+Eikonal-type reconstructions clearly outperform the wet/dry methods (Fig.~\ref{fig:synthetic}): median IoU
+\SynIoUConst{} for the constant-speed model and \SynIoUZones{} for the zone model against \SynIoUNearest{} for
+nearest-sensor classification and \SynIoUInterp{} for interpolation; the constant-speed model is better than
+nearest-sensor classification in \SynBetterPctConst\,\% of the cases. The boundary error (90th percentile) falls
+from \SynBdistPninetyNearest~cm to \SynBdistPninetyConst~cm (zones \SynBdistPninetyZones~cm), close to the
+\SynBdistPninetyCeiling~cm reached by nearest-sensor classification with the true wet/dry state at every sensor.
+A flexible speed field reaches IoU \SynIoUFieldClean{} on noise-free arrivals but only \SynIoUField{} with
+realistic noise: the few tens of arrivals per shot do not constrain many speed parameters. With the error
+structure measured on the real shots (Section~\ref{sec:recon:offsets}) all methods lose accuracy, but the ranking holds
+(constant speed \NoiseRealIoUConst{}, sensor-seeded \NoiseRealIoUSeeded{}, nearest \NoiseRealIoUNearest{}).
+The method itself is therefore sound; its accuracy on real shots is limited by how well the arrivals follow an
+advancing front.
+
+
+\subsection{Validation against the aborted shots}
+\label{sec:recon:photos}
+
+Two shots were aborted before press closure and give frozen fronts in the photographs (2104\_2, GF nonwoven,
+April; 1803\_7, GF NCF, March). The impregnated region was registered to the CAD model (feature-based homography,
+residual \todo{macro from the photo registration}) and traced; the 1803\_7 trace was corrected by inspection \todo{state who/how}.
+Table~\ref{tab:photo} compares the reconstructions. Per-sensor offsets learned on the other test days
+(constrained to carry no common shift and no part linear in the distance from the gate, which the model already
+contains) improve the constant-speed model from \PhotoIoUConstA{} to \PhotoIoUConstOffsetsA{} (2104\_2) and from
+\PhotoIoUConstB{} to \PhotoIoUConstOffsetsB{} (1803\_7), against \PhotoIoUNearestA{} and \PhotoIoUNearestB{} for
+nearest-sensor classification. The ceiling of the sensor grid, nearest-sensor classification with the
+photographed wet/dry state at each sensor, is \PhotoIoUCeilingA{} and \PhotoIoUCeilingB{}. In 1803\_7,
+\PhotoSensorsDisagreeB{} of \PhotoSensorsB{} sensors disagree with the photograph (2104\_2: \PhotoSensorsDisagreeA{}
+of \PhotoSensorsA{}), mostly early-coupling flange sensors over dry preform and gradually coupling sensors without a
+picked arrival; this sets the lower ceiling.
+
+\begin{table}[pos=htbp]
+\centering
+\caption{Intersection over union of reconstructed and photographed wet regions for the two aborted shots.}
+\label{tab:photo}
+\begin{tabular}{lcc}
+\hline
+Method & 2104\_2 & 1803\_7 \\
+\hline
+Nearest sensor & \PhotoIoUNearestA & \PhotoIoUNearestB \\
+Travel time, constant speed & \PhotoIoUConstA & \PhotoIoUConstB \\
+Travel time, speed zones & \PhotoIoUZonesA & \PhotoIoUZonesB \\
+Travel time, constant speed + sensor offsets & \PhotoIoUConstOffsetsA & \PhotoIoUConstOffsetsB \\
+\hline
+Sensor-grid ceiling (photo labels at sensors) & \PhotoIoUCeilingA & \PhotoIoUCeilingB \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Limits}
+\label{sec:recon:limits}
+
+Two photographed fronts allow no statistical statement on real-data accuracy. The arrival definition matters for
+gradually coupling sensors, whose step is picked late, as the transmission onsets at the far end show. Top-side
+pulse-echo cannot separate liquid at the mould surface from impregnated preform; where gap flow outruns
+impregnation, the reconstructed front is a contact front. The synchronisation of the April shots rests on the
+arrivals themselves (no raw-file clock), so only relative timing within these shots is measured.
+
+% Figures referenced (files in C:\Work\02_Data\CosiMO\figures\):
+%   fig:depthmaps   depth_maps_2104_2.pdf
+%   fig:synthetic   synthetic_test.pdf
+%   fig:offsets     campaign_offsets.pdf (map) + offsets_campaigns.pdf (March vs April)
+%   fig:gapmodel    gap_model.pdf
+%   (transmission)  transmission_check.pdf
+%   (photos)        recon_zone_2104_2_1803_7.pdf, photo_wetdry_1803_7.jpg

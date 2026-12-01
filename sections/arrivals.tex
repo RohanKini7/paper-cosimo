@@ -1,0 +1,230 @@
+% Draft: arrival detection and what the pulse-echo step measures (CosiMo T-RTM, Paper 3). British English.
+% Numbers: macros from cosimo_results/cosimo_numbers_arrivals.tex (cosimo/cosimo_arrival_numbers.py),
+%          cosimo_numbers_campaign.tex (cosimo/cosimo_campaign_numbers.py) and cosimo_numbers_recon.tex (Tx...).
+% Figures: C:\Work\02_Data\CosiMO\figures\ (paper_style). \todo{} marks open points.
+% Needs \usepackage{siunitx}, a \todo command, bib keys Faber2021, Achzet2024, label sec:setup.
+% Status: zero draft, 1 Dec 2026. Replaces subsection sec:recon:signal of sec_reconstruction.tex
+%         (that file now goes to Paper 4 apart from the filling physics).
+
+\section{Resin arrival at the mould wall}
+\label{sec:arrivals}
+
+\subsection{Signal}
+\label{sec:arrivals:signal}
+
+Each top-side transducer sends its pulse through the steel wall of the upper mould half and receives the
+reverberation train inside the wall. As long as the cavity under the sensor is empty, almost all energy is
+reflected at the inner wall surface; once liquid touches the surface, part of each reverberation is transmitted
+into the cavity and the train is damped. For the arrival analysis, the A-scans were reduced to the RMS in
+\CampNGates{} gates of \CampGateUs~\si{\micro\second} up to \CampGateMaxUs~\si{\micro\second} after the
+trigger, every \CampFrameMs~ms (\CampNShotsOtherFrame{} shots: \CampFrameMsOther~ms), from
+\CampWindowPre~s before to \CampWindowPost~s after the start of injection (Section~\ref{sec:setup}).
+Per shot and channel, one gate is used: the gate with the largest drop over the shot relative to its
+pre-injection scatter, chosen on the full record at a lower rate. This is in all cases a gate inside the
+reverberation train (median \ArrGateMedUs~\si{\micro\second}, 10th--90th percentile
+\ArrGateLoUs--\ArrGateHiUs~\si{\micro\second}). The chosen gate differs between shots for the same channel
+(median \ArrGateDistinctMed{} different gates per channel over the campaign); we return to this below because it
+is the most sensitive choice of the method. \ArrNSkipped{} of the channel-shots were excluded beforehand because
+their pre-injection scatter was too high.
+
+At this rate the gate RMS shows a sharp drop when the resin arrives (Fig.~\ref{fig:arrivals}a,b): from the detected onset
+to 50\,\% of the drop takes a median of \ArrWidthMed~s (90th percentile \ArrWidthPninety~s). Some channels instead
+show a gradual decline over tens of seconds (Fig.~\ref{fig:arrivals}c) or no lasting change
+(Fig.~\ref{fig:arrivals}d). The arrival is therefore detected as a step and not as a threshold crossing.
+
+\subsection{Step detection}
+\label{sec:arrivals:detection}
+
+The gate RMS is normalised by its mean over $t \in [\ArrRefLo, \ArrRefHi]$~s before the start of injection and
+smoothed with a running median over \ArrParMedN{} frames. The step statistic
+\begin{equation}
+  D(t) = \operatorname{med}\, y\big([t-w,\,t)\big) - \operatorname{med}\, y\big([t,\,t+w)\big), \qquad w = \ArrParWinS~\mathrm{s},
+\end{equation}
+is compared with its pre-injection scatter $\sigma_D$ (median absolute deviation, scaled to a standard
+deviation). The first run of $D > \max(\ArrParK\,\sigma_D,\ \ArrParMinDrop)$ after $t = \ArrParTMin$~s is accepted if
+the level stays down, i.e.\ if the median over $[\ArrSustainLo, \ArrSustainHi]$~s after the peak of $D$ lies at
+least \ArrParSustain{} times the step below the level before; otherwise the next run is tested. The arrival time
+$t_\mathrm{on}$ is the first sample below the level before by $\max(\ArrOnSigma\,\sigma_y,\ \ArrOnStepPct\,\%$ of
+the step$)$, with $\sigma_y$ the pre-injection scatter of the smoothed level. Channels without an accepted step fall
+back to a threshold rule in the spirit of Achzet~\cite{Achzet2024}: the first time the \ArrRampMedS~s running median
+stays below $1-\max(\ArrParRampMinDrop,\ \ArrRampSigma\,\mathrm{cv})$ for \ArrParRampHoldS~s, with cv the
+pre-injection coefficient of variation. These picks are labelled \emph{ramp} and carry a lower timing quality.
+
+Each arrival is assigned to a process phase from the press position: \emph{filling} if it comes before the start
+of press closing plus \ArrPhaseFillTol~s, \emph{compression} until the press is closed plus \ArrPhaseCompTol~s,
+and \emph{late} after that; for the aborted shots without press closing, filling ends \ArrPhaseNoCloseTol~s after
+the mixing head stops. All settings were fixed before the photographs were used for any evaluation.
+
+Of the \ArrNChannelShots{} channel-shots, \ArrNStep{} (\ArrPctStep\,\%) give a step, \ArrNRamp{}
+(\ArrPctRamp\,\%) a ramp and \ArrNNone{} (\ArrPctNone\,\%) no arrival in the window. \ArrNFill{} arrivals fall in
+the filling phase, \ArrNCompression{} in the compression phase. A shot has a median of \ArrFillPerShotMed{}
+filling arrivals (\ArrFillPerShotMin--\ArrFillPerShotMax).
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{arrivals_fill_check}
+  \caption{Arrival detection on the wall-echo gate. (a,b) Step picks, (c) ramp pick, (d) no pick: normalised
+  gate RMS (grey: raw, blue: running median) with the full-rate pick and the earlier pick from the \ArrCoarseS~s record.
+  (e) Difference between full-rate and \ArrCoarseS~s picks (filling, steps). (f) Spearman correlation of the arrival order
+  between pairs of shots for both methods.}
+  \label{fig:arrivals}
+\end{widefigure}
+
+\subsection{Synchronisation}
+\label{sec:arrivals:sync}
+
+Arrival times are given relative to the start of injection. Only \ArrNClocked{} of the \CampNShots{} shots have
+an ultrasonic record whose clock can be tied to the process log. For the other \ArrNSynced{} shots the start of
+injection on the ultrasonic clock was estimated from the arrivals themselves: in a first pass, the
+\ArrSyncQuantPct\,\% quantile of the step arrivals (first \ArrSyncEarlyMax~s) of a shot was aligned with its median over the clocked shots
+(\ArrSyncRefT~s after the start of injection), and the detection was repeated on the corrected time axis. On the
+clocked shots, this early arrival scatters by $\ArrSyncClockedMin$ to $+\ArrSyncClockedMax$~s around its median
+(standard deviation \ArrSyncClockedSd~s), which is our estimate of the start-time error of the synchronised shots.
+In \ArrNShiftLarge{} shots, an earlier synchronisation based on the coarse record was wrong by
+\ArrShiftLargeMin--\ArrShiftLargeMax~s and was corrected in this way.
+
+The consequence for the analysis is that the start of injection is aligned, not measured, for most shots. This does
+not affect statements about the order of arrivals within a shot or about offsets that are specific to a sensor
+(Section~\ref{sec:filling}), which are an order of magnitude larger; it does exclude statements about the absolute
+time at which the first sensor is reached \todo{independent check of the synchronisation with the cavity pressure
+needs the K4001 position mapping}.
+
+\subsection{Robustness and uncertainty}
+\label{sec:arrivals:robustness}
+
+The detection was repeated with each setting changed on its own (\ArrSensNSettings{} variants of the threshold
+factor, minimum drop, window, median length, sustain factor and ramp hold time) while the time axis was kept fixed
+(Fig.~\ref{fig:arrsens}). The settings barely move the picks: the 90th percentile of the change in arrival time is
+at most \ArrSensPninetyMax~s, and at most \ArrSensPninetyMaxNoWindow~s for all variants except the window length;
+the order consistency between shots stays between \ArrSensICCMin{} and \ArrSensICCMax{} (baseline
+\ArrSensICCBase). The robust spread of a pick over all setting variants has a median of \ArrSpreadMed~s and a 90th
+percentile of \ArrSpreadPninety~s. The choice of the gate matters more. Taking the neighbouring earlier gate changes
+the picks by \ArrSensGateMinusPninety~s (90th percentile), lowers the order consistency to \ArrSensGateMinusICC{}
+and increases the number of sensors that disagree with the photographs from \ArrPhotoDisagreeBase{} to
+\ArrSensGateMinusDisagree{} of \ArrPhotoN; the next later gate gives \ArrSensGatePlusPninety~s,
+\ArrSensGatePlusICC{} and \ArrSensGatePlusDisagree{}. A broadband RMS over all gates from the chosen gate onwards
+agrees with the baseline (\ArrSensBroadbandPninety~s, \ArrSensBroadbandICC, \ArrSensBroadbandDisagree{}), so the
+result does not hinge on one narrow gate as long as the gate lies in the reverberation train.
+
+False alarms were counted by running the detector on the pre-injection record alone, with a fictitious start of
+injection: it found \ArrFaSteps{} steps in \ArrFaN{} channel-shots (\ArrFaPct\,\%).
+
+The order in which the sensors are reached is consistent between shots. As a measure we use the intraclass
+correlation (ICC) of the ranks of the filling arrivals within each shot, over the positioned channels present in at
+least \ArrICCPresencePct\,\% of the shots. It is \ArrICCStep{} for the step picks
+(\ArrICCNShotsStep{} shots, \ArrICCNChannelsStep{} channels), \ArrICCStepRamp{} when ramp picks are included and
+\ArrICCTwoS{} for the earlier picks on the \ArrCoarseS~s record; pairs of shots from the same day agree better
+($\rho = \ArrRhoSameDayStep$) than pairs from different days ($\rho = \ArrRhoOtherDaysStep$,
+Fig.~\ref{fig:arrivals}f). A single shot therefore gives a reliable arrival order, and the scatter between shots is
+small compared with the systematic offsets per sensor discussed in Section~\ref{sec:filling}.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{arrivals_sensitivity}
+  \caption{Sensitivity of the arrival detection to its settings (blue) and to the gate (orange).
+  (a) 90th percentile of the change in arrival time relative to the baseline, (b) order consistency between shots
+  (ICC), (c) number of sensors whose arrival disagrees with the photographed wet/dry state (two aborted shots).}
+  \label{fig:arrsens}
+\end{widefigure}
+
+\subsection{What the step measures}
+\label{sec:arrivals:meaning}
+
+The time--depth maps of the gate RMS (Fig.~\ref{fig:depthmaps}) show that at the step all gates of the
+reverberation train drop together, from the first wall echoes to the end of the record. There is no delay
+increasing with depth that would indicate a wave travelling through the part. The step therefore marks the moment
+at which liquid couples to the inner surface of the upper mould half under the sensor. The size of the change is
+consistent with this: on the two aborted shots with full waveforms, the second wall echo of step sensors falls by
+a median of \ArrEchoDropAOneStepDb~dB and the first by \ArrEchoDropAZeroStepDb~dB, as expected for one versus two
+reflections at the coupled surface (\cref{fig:echoes}).
+
+Coupling at the wall does not imply that the preform underneath is impregnated. In the photographs of the aborted
+shots, \ArrFilmN{} sensors had coupled although the preform under them was dry. Their steps do not differ from those
+of \ArrWetN{} sensors over impregnated preform in any of \ArrFilmNFeat{} features (drop size, 10--90\,\% drop time,
+recovery, mean and slope of the change across gates, each also relative to the same sensor in other shots;
+Mann--Whitney $p = \ArrFilmPMin$--\ArrFilmPMax; \cref{fig:filmwet}). From the top side, a
+liquid film at the wall cannot be told apart from a wet laminate \todo{one sentence and supplement: waveform-based
+classification (plan A) was also negative}. In the photographs, \ArrPhotoFalseWetB{} sensors of 1803\_7 and
+\ArrPhotoFalseWetA{} of 2104\_2 report a filling arrival over dry preform, and \ArrPhotoMissed{} of \ArrPhotoWet{}
+sensor positions that are wet in the photographs have no filling arrival.
+
+An independent through-thickness reference comes from the bottom-side receivers. All top transducers fire at the
+same time, so every receiver hears every path; we use the onset in the earliest gate that carries a transmitted
+signal, which belongs to the shortest path through the laminate next to the receiver
+(Fig.~\ref{fig:transmission}a). Two receivers at the far end of the part (Ch53 under Ch07 and Ch55 under Ch00) give
+such a signal in nearly all usable shots (\TxRealA{} and \TxRealB{} of \TxNshots{}), a third one near the gate in
+\TxRealC{}; the others show only a broadband rise of the noise level (Fig.~\ref{fig:transmission}b) and are not used.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{depth_maps_2104_2}
+  \caption{Change of the gate RMS (dB relative to the empty tool) over time and gate delay for eight sensors of shot
+  2104\_2. The vertical line is the detected arrival. All gates of the reverberation train change together.
+  (a--d,g,h) abrupt steps, (e,f) gradual coupling before the picked arrival.}
+  \label{fig:depthmaps}
+\end{widefigure}
+
+\subsection{Gradual coupling}
+\label{sec:arrivals:gradual}
+
+At some sensors the wall echo declines over many seconds before the step is picked
+(Fig.~\ref{fig:depthmaps}e,f). We define the coupling onset as the first time the level stays below
+\ArrGradOnsetPct\,\% of the final drop (level \ArrGradFinalLo--\ArrGradFinalHi~s after the pick), and at least
+\ArrGradOnsetSigma~$\sigma$ of the pre-injection noise, for \ArrGradHoldS~s, and call a pick gradual if the step
+comes more than \ArrGradLimitS~s after this onset. The rule was fixed before any reconstruction score was computed. \ArrGradualPct\,\% of all picks are gradual
+(\ArrGradualPctStep\,\% of the steps, \ArrGradualPctRamp\,\% of the ramps), concentrated on a few channels
+(\ArrGradualTopChOne: \ArrGradualTopPctOne\,\%, \ArrGradualTopChTwo: \ArrGradualTopPctTwo\,\%,
+\ArrGradualTopChThree: \ArrGradualTopPctThree\,\%, \ArrGradualTopChFour: \ArrGradualTopPctFour\,\%;
+Fig.~\ref{fig:gradual}a).
+
+The far-end receivers show that the interval between coupling onset and step does not locate the arrival either
+(Fig.~\ref{fig:gradual}b). At Ch55, the laminate under Ch00 transmits a median of
+\ArrGradualTxChFiftyFiveLeadStep~s before the gradual step and still \ArrGradualTxChFiftyFiveLeadOnset~s before
+the coupling onset. At Ch53 the order is reversed: the
+transmission comes \ArrGradualTxChFiftyThreeMinusStep~s after the gradual step and \ArrAbruptTxChFiftyThreeMinusStep~s
+after the abrupt ones. Only \ArrGradualInsidePctMin--\ArrGradualInsidePctMax\,\% of the transmission onsets fall
+inside the interval. Overall, \ArrTxMissed{} of \ArrTxN{} receiver-shots in which the far-end laminate is wet
+have no filling arrival at the top sensor above it. Top-surface coupling and through-thickness wetting are
+therefore different events, and their order depends on the position. Treating gradual picks as interval-censored
+data instead of times does not change the reconstruction of the two photographed fronts
+(IoU \ArrIntervalIoUA{} vs \ArrTimesIoUA{} and \ArrIntervalIoUB{} vs \ArrTimesIoUB{}; reconstruction methods in
+Paper~4 \todo{citation}), so the simple treatment is kept.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{arrivals_gradual}
+  \caption{Gradual coupling. (a) Time from coupling onset to the step pick, all picks; the line marks the \ArrGradLimitS~s limit.
+  (b) Step pick at the top sensor (bar: from the coupling onset) vs transmission onset at the receiver below it,
+  for the two far-end pairs.}
+  \label{fig:gradual}
+\end{widefigure}
+
+\subsection{Comparison with the echo-amplitude criterion}
+\label{sec:arrivals:echoes}
+
+In the earlier report on this campaign, Faber et al.~\cite{faber2021} took the arrival as the time at which the
+amplitude of the second wall echo falls to \ArrEchoCritPct\,\% of its initial value. On the two aborted shots, for which full
+waveforms were extracted (\ArrEchoNChannelShots{} channel-shots, echo spacing \ArrEchoSpacingUs~\si{\micro\second}),
+both criteria give an arrival at \ArrEchoNBoth{} sensors. There, the echo criterion comes a median of
+\ArrEchoDiffMed~s later; \ArrEchoWithinOnePct\,\% agree within \ArrEchoTolOne~s and \ArrEchoWithinThreePct\,\% within
+\ArrEchoTolThree~s.
+\ArrEchoNOnlyAOne{} sensors are picked only by the echo criterion and \ArrEchoNOnlyGate{} only by the gate step.
+Some echo-only picks at the far end come before the far-end transmission onsets and may reflect press movement or
+compaction rather than resin \todo{check against press closing before stating}. The two criteria therefore measure
+the same event where both apply; the step detection adds a noise-adaptive threshold and the classification into
+abrupt, gradual and missing arrivals (\cref{fig:echoes}).
+
+\subsection{Summary}
+\label{sec:arrivals:summary}
+
+The arrival times are robust to the detector settings (sub-second changes) and have almost no false alarms. The
+remaining limitations are physical rather than algorithmic: the gate must lie in the wall reverberation train;
+the step marks liquid contact at the upper wall, which can precede or lag impregnation; and at weakly coupling
+sensors the contact builds up over seconds to tens of seconds. These effects are not random. They are tied to the
+sensor position and reappear in every shot, which is the subject of Section~\ref{sec:filling}.
+
+% Figures (C:\Work\02_Data\CosiMO\figures\):
+%   main:        fig:arrivals arrivals_fill_check, fig:arrsens arrivals_sensitivity, fig:depthmaps depth_maps_2104_2,
+%                fig:gradual arrivals_gradual, fig:transmission transmission_check (panels a,b here; c in sec:filling)
+%   supplement:  fig:echoes arrivals_echoes, fig:filmwet film_vs_wet, arrivals_uncertainty
+% Open: fig:transmission is defined in the filling section; labels sec:setup, sec:filling to be created.

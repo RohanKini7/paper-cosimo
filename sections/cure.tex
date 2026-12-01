@@ -1,0 +1,181 @@
+% Draft: cure and solidification section (CosiMo T-RTM, Paper 3). British English.
+% All numbers are macros from cosimo_results/cosimo_numbers_cure.tex (cosimo/cosimo_cure_numbers.py).
+% Figures: C:\Work\02_Data\CosiMO\figures\ (paper_style). \todo{} marks open points.
+% Needs \usepackage{siunitx} and a \todo command.
+% Status: zero draft, 26 Nov 2026 (cure analysis chat, steps 1-8). Structure and claims for discussion.
+
+\section{Polymerisation, solidification and detachment}
+\label{sec:cure}
+
+\subsection{Dielectric reference}
+\label{sec:cure:dea}
+
+Only one dielectric sensor delivered data in the campaign: the DEA next to the gate (NETZSCH DEA288,
+Section~\ref{sec:setup}); the other seven channels stayed at the instrument floor on all days, including the day
+with the full dielectric export. The meaning of the three output channels changed during the campaign (on
+22.04 the outputs were reconfigured; before that, all three carry cure-like curves), so we use only the log ion
+viscosity $\log\rho$ and normalise it per shot,
+\begin{equation}
+  \alpha_\mathrm{DEA}(t) = \frac{\log\rho(t) - \log\rho_\mathrm{min}}{\log\rho_\mathrm{end} - \log\rho_\mathrm{min}},
+\end{equation}
+with $\rho_\mathrm{min}$ the minimum after the resin arrives and $\rho_\mathrm{end}$ the level shortly before the
+press opens. This is the dielectric conversion of Chaloupka~\cite{Chaloupka2018}, who showed for an epoxy that it
+lags infrared and calorimetric conversion at the start and follows the infrared conversion from mid-cure on.
+For anionic PA6 it is not calibrated against calorimetry, and crystallisation raises the ion viscosity as well as
+polymerisation; we therefore treat $t_{50}$ and $t_{90}$ of $\alpha_\mathrm{DEA}$ as event times of the
+solidification at the gate, not as degrees of conversion
+\todo{Netzsch: definition of the outputs before 22.04}.
+
+Over \CureNShotsDea{} shots the dielectric $t_{50}$ spans \CureDeaTFiftyLow--\CureDeaTFiftyHigh~s after the
+start of injection (5--95\,\%: \CureDeaTFiftyMin--\CureDeaTFiftyMax~s), mostly between days. The tool
+temperature hardly varied (\CureToolTMin--\CureToolTMax~\si{\celsius}) and does not explain this spread: an
+Arrhenius fit of $t_{50}$ gives an apparent activation energy of \CureArrEDea~kJ/mol with a 95\,\% interval of
+\CureArrEDeaLo--\CureArrEDeaHi~kJ/mol ($r = \CureArrRDea$), and the fastest days were not the hottest. The
+cure speed was therefore set by the material state on the day (most likely moisture or catalyst activity, which
+the data do not resolve). This non-thermal variation is useful below: a sensor that follows it cannot be
+responding to temperature.
+
+\subsection{Ultrasonic signature of solidification at the wall}
+\label{sec:cure:us}
+
+Many pulse-echo channels lose contact with the part before the resin has cured, and the others sit on sections
+too thin for the analysis below (Section~\ref{sec:cure:limits}). Channel AI-Ch11, on a flange tab with a local part thickness of 5--7~mm,
+keeps contact for more than 300~s in \CureChElevenContactPct\,\% of the shots. We use the RMS of the
+reverberation train in the steel wall (20--110~\si{\micro\second} after the trigger), in dB relative to the
+empty tool. It drops to $\CureGateLiquidDb$~dB when the resin arrives and falls further to a plateau at
+$\CureGatePlateauDb$~dB while the resin solidifies (Fig.~\ref{fig:cure_us_dea}a); loss of contact appears as a
+step back to about 0~dB.
+
+Within a shot, this level follows $\alpha_\mathrm{DEA}$ closely in shape: the median correlation over the
+interval 40--320~s is $r = \CureShapeRDeaMed$ (\CureShapeN{} shots). Shape alone does not separate cure from
+compaction, because the cavity pressure also changes monotonically in this interval (median $r = \CureShapeRPMed$).
+The shots with a peak cavity pressure of only \CureLowPMin--\CureLowPMax~bar settle the question: their pressure
+has vanished after about 30~s, yet the ultrasonic level runs through the full S-curve and follows
+$\alpha_\mathrm{DEA}$ with $r = \CureShapeRDeaLowP$ (Fig.~\ref{fig:cure_us_dea}b). Across shots, the ultrasonic
+$t_{50}$ is unrelated to the time at which the cavity pressure decays ($r = \CureRShotPress$).
+
+The ultrasonic transition comes earlier than the dielectric one: the median lead is \CureLagFiftyMed~s at $t_{50}$
+(IQR \CureLagFiftyIQR~s) and \CureLagNinetyMed~s at $t_{90}$ (IQR \CureLagNinetyIQR~s), \CureNShotsChEleven{}
+shots. The ultrasonic timing follows the day-to-day changes of the cure speed (day medians, \CureNDays{} days:
+$r = \CureRDayFifty$ at $t_{50}$, Fig.~\ref{fig:cure_us_dea}c) but not the smaller differences between shots of
+the same day (within-day $r = \CureRWithinDayFifty$); the timing resolution of a single shot is therefore of the
+order of the IQR of the lag, about 40~s. Median ultrasonic $t_{50}$ per preform: \CureGateTFiftyCF~s for CF
+nonwoven (one day), \CureGateTFiftyNCF~s for GF NCF and \CureGateTFiftyGFNW~s for GF nonwoven.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{cure_us_vs_dea}
+  \caption{Ultrasonic level of the wall reverberation (AI-Ch11) and dielectric conversion.
+  (a) Shot at 49~bar, (b) shot at 1.6~bar: normalised $\alpha_\mathrm{DEA}$, ultrasonic level and cavity
+  pressure. (c) Ultrasonic vs dielectric $t_{50}$ per shot, by preform.}
+  \label{fig:cure_us_dea}
+\end{widefigure}
+
+Whether the lead is a position effect cannot be tested against the dielectric sensor, since it is the only one.
+AI-Ch17, the first channel to see resin in every shot and therefore close to the gate, reaches its transition
+at the same time as AI-Ch11 (\CureTFiftyPilotChSeventeen{} vs \CureTFiftyPilotChEleven~s, median of
+\CurePilotN{} shots with full waveforms), which argues against a position effect
+\todo{confirm the position of AI-Ch17: sensor 17 is marked as not installable on the MRM sensor plan}.
+The more likely reading is that the wall echo and the ion viscosity mark different stages of the same
+solidification (Section~\ref{sec:cure:impedance}).
+
+\subsection{Physical interpretation: impedance at the wall}
+\label{sec:cure:impedance}
+
+The wall under AI-Ch11 returns a train of echoes with a round trip of \CureEchoRoundTrip~\si{\micro\second}
+(\CureWallMm~mm of steel), resolved in the 1.2--3~MHz band of the transducer. Each reflection at the
+steel/cavity face scales an echo by $R = (Z_\mathrm{s} - Z)/(Z_\mathrm{s} + Z)$, with $R = 1$ for the evacuated
+empty tool. Relative to the empty tool, echo $n$ is therefore reduced by $n \cdot 20\log_{10}R$ plus a constant
+that absorbs changes of transducer coupling. The slope over echoes 2--9 gives $R$ and hence an effective
+impedance $Z_\mathrm{eff} = Z_\mathrm{s}(1-R)/(1+R)$ at the wall ($Z_\mathrm{s} = \SI{45.6}{MRayl}$),
+independent of the transducer. The log ratio is linear in $n$ (median $R^2 = \CureRsqChEleven$ during contact),
+and the slope noise is \CureSlopeNoise~dB per echo per 2-s segment, about 1/30 of the signal.
+
+Over \CureZN{} shots, $Z_\mathrm{eff}$ jumps to \CureZLiquidMin--\CureZLiquidMax~MRayl when the liquid
+arrives, rises to a maximum of \CureZPeakMin--\CureZPeakMax~MRayl during solidification and then falls slowly as
+the part shrinks away from the wall (Fig.~\ref{fig:cure_z}). Full contact would give about 1.2--1.6~MRayl for
+liquid caprolactam (density \SI{1.01}{g/cm^3} at \SI{80}{\celsius}; sound velocity from our rheometer
+measurements) and about 2.2--2.9~MRayl for solid PA6 (2.85~MRayl at room temperature~\todo{cite NDT table};
+lower at process temperature) \todo{measured $c_\mathrm{L}$ of APA6 at 150--170\,\si{\celsius}}. The measured
+values lie below these limits in both states, as expected if only part of the wall area is wetted by resin.
+The ultrasonic transition is thus the rise of the acoustic impedance of the material in contact with the wall,
+i.e.\ of its density and longitudinal modulus. A rise in modulus can precede the plateau of the ion
+viscosity, which is consistent with the lead of \CureZLeadFifty~s of $Z_\mathrm{eff}$ over the dielectric $t_{50}$
+(IQR \CureZLagFiftyIQR~s, \CureZNValid{} shots). As for the level, $Z_\mathrm{eff}$ follows the cure speed
+between days ($r = \CureZRDay$) but not between shots of one day ($r = \CureZRWithinDay$); the physical model
+explains the signal but does not improve the timing.
+
+The liquid-state impedance depends on the preform: \CureZLiquidNCF~MRayl for GF NCF (IQR \CureZLiquidIQRNCF,
+\CureZNNCF{} shots) against \CureZLiquidGFNW~MRayl for GF nonwoven (IQR \CureZLiquidIQRGFNW, \CureZNGFNW{}
+shots) and \CureZLiquidCF~MRayl for CF nonwoven ($p = \CureZPrefP$, Mann--Whitney, NCF vs GF nonwoven), and not
+on the cavity pressure ($r = \CureZRLiquidP$). The finished parts show the same difference at the surface
+(Fig.~\ref{fig:surface}): the NCF part shows the stitched rovings through the whole surface, the nonwoven part a
+smooth, resin-rich surface. Less resin in contact with the wall for NCF is a plausible reading
+\todo{one part per preform; micrograph or profilometry near AI-Ch11 at equal gap}.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{photo_ch11_surface}
+  \caption{Top surface of the flange tab carrying AI-Ch11. (a) GF NCF, (b) GF nonwoven (larger gap).}
+  \label{fig:surface}
+\end{widefigure}
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{cure_echo_impedance}
+  \caption{Effective impedance at the wall from the echo train of AI-Ch11. (a--c) $Z_\mathrm{eff}$,
+  $2.5\,\alpha_\mathrm{DEA}$ and cavity pressure for three shots; (d) liquid-state and peak $Z_\mathrm{eff}$ per
+  preform. Shaded bands: full-contact values for liquid caprolactam and solid PA6.}
+  \label{fig:cure_z}
+\end{widefigure}
+
+\subsection{Where the method applies: section thickness and detachment}
+\label{sec:cure:limits}
+
+The same analysis on the other channels shows two limits. Where the part is \SI{2.5}{mm} thick, the wave also
+returns through the resin layer from the opposite mould half and interferes with the wall echoes; the echo
+fit degrades ($R^2 = \CureRsqThinMin$--\CureRsqThinMax) and $Z_\mathrm{eff}$ oscillates during cure, so these
+channels need a layered model, which a frequency-resolved analysis of the echo train did not resolve (supplement).
+Where the part is 5 or 15~mm thick, the part loses contact with the wall early: the median end of contact is
+\CureContactEndFive~s on 5-mm and \CureContactEndFifteen~s on 15-mm sections, against \CureContactEndThin~s on
+the 2.5-mm field and \CureContactEndChEleven~s for AI-Ch11 (Fig.~\ref{fig:contact}a).
+
+This detachment is mechanical, not a marker of a fixed conversion. Its timing per shot is unrelated to the
+dielectric $t_{50}$ ($r = \CureDetachRDea$, \CureDetachN{} shots) but depends on the preform and on the cavity
+pressure ($r = \CureDetachRP$): GF NCF detaches after \CureDetachNcfMin--\CureDetachNcfMax~s on every NCF day,
+including the day with the fastest dielectric cure, nonwoven preforms after \CureDetachNwMin--\CureDetachNwMax~s,
+and the 2-bar shot only after \CureDetachLowP~s (Fig.~\ref{fig:contact}b). We read it as shrinkage of the
+polymerising and crystallising PA6 that the holding pressure no longer compensates.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{contact_thickness}
+  \caption{(a) Median end of wall contact per channel vs local part thickness. (b) Contact loss on 5--15~mm
+  sections per shot vs dielectric $t_{50}$, by preform; low-pressure shots labelled.}
+  \label{fig:contact}
+\end{widefigure}
+
+\subsection{Features that do not add information}
+\label{sec:cure:negative}
+
+Spectral and decay features from the full waveforms (\CureScanNFeat{} features, \CureScanNCh{} channels,
+\CureScanNShots{} shots) were screened on the March shots and the candidates fixed before the April shots were
+analysed. None improved on the plain wall level of AI-Ch11 ($r$ of $t_{50}$ with the dielectric $t_{50}$:
+\CureCandGateR{} for the level against \CureCandBandElevenR, \CureCandSlopeThirtyOneR{} and
+\CureCandBandSeventeenR{} for the candidates). The decay rate of the AI-Ch11 echo train
+($r = \CureExplSlopeRFifty$ at $t_{50}$ and \CureExplSlopeRNinety{} at $t_{90}$) was found only after the
+fact and is valid on \CureExplSlopeN{} shots; we report it as a lead for future campaigns. The rheometer runs
+of the same resin system do not fix an activation energy, because their start times are not known
+(supplement).
+
+\subsection{Summary}
+\label{sec:cure:summary}
+
+Through-wall ultrasound sees the solidification of the anionic PA6 as a rise of the acoustic impedance at the
+mould wall, from about 0.5--1.3 to 1.3--2.6~MRayl. The signal is independent of the cavity pressure and of the
+tool temperature, follows the dielectric reference in shape and the day-to-day cure speed, and leads it by
+about \CureLagFiftyMed~s. Its timing resolution per shot is about 40~s. It is measurable where the part keeps
+contact with the wall and is thick enough to act as a half-space; thin sections need a layered model, and thick
+sections detach by shrinkage at a time set by preform and pressure. A calibrated reference (rheology and DEA on
+the same sample) and measured impedances of the curing resin are the steps from this qualitative agreement to a
+quantitative cure measurement \todo{decide: outlook or lab run before submission}.

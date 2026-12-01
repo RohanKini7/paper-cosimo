@@ -1,0 +1,124 @@
+% =====================================================================
+% Paper 3 (CosiMo-Fill+Cure): what through-wall ultrasound sees during
+% T-RTM of anionic PA6: filling, gap flow, solidification, detachment.
+% Target: Composites Part A. Zero draft: everything in, cut later.
+% Template: Elsevier CAS (as paper-im-us).
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Switches (shared defaults). To change them on your own machine only,
+% copy mysettings-example.tex to mysettings.tex and edit that file.
+% mysettings.tex is ignored by git, so changing it never causes conflicts.
+% ---------------------------------------------------------------------
+\newif\ifPrintLook     \PrintLooktrue      % true: two-column journal look; false: single column with line numbers
+\newif\ifDraftNotes    \DraftNotestrue     % show \todo notes
+\newif\ifSupplement    \Supplementtrue     % draft supplement at the end (separate file for submission)
+\newif\ifParking       \Parkingfalse       % parking lot (reconstruction, moves to Paper 4); off for submission
+\InputIfFileExists{mysettings}{}{}
+
+\ifPrintLook
+  \documentclass[a4paper,fleqn]{cas-dc}
+\else
+  \documentclass[a4paper,fleqn]{cas-sc}
+\fi
+
+% cas-sc/cas-dc already load graphicx, amsmath, booktabs, xcolor, hyperref
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{siunitx}
+\usepackage[capitalise]{cleveref}
+\crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Fig.}{Figs.}
+\crefname{section}{Section}{Sections}\Crefname{section}{Section}{Sections}
+\crefname{table}{Table}{Tables}\Crefname{table}{Table}{Tables}
+\renewcommand{\figurename}{Fig.}
+\usepackage{lineno}
+
+\graphicspath{{figs/}}
+% CAS reads back main.abs; with a build/ output folder it must be found there
+\makeatletter\def\input@path{{./}{build/}}\makeatother
+\sisetup{range-phrase = {\textendash}, range-units = single}
+\DeclareSIUnit{\MRayl}{MRayl}
+
+% Draft helpers
+\newcommand{\todo}[1]{\ifDraftNotes\textcolor{red}{[TODO: #1]}\fi}
+\newcommand{\fig}[1]{\ifDraftNotes\textcolor{blue}{[Figure: #1]}\fi}
+
+% Numbers from the analysis (ultrasound_analysis/cosimo_results/cosimo_numbers_*.tex).
+% Copy the generated files into results/gen/, never edit them by hand.
+\input{results/gen/cosimo_numbers_campaign}
+\input{results/gen/cosimo_numbers_arrivals}
+\input{results/gen/cosimo_numbers_recon}
+\input{results/gen/cosimo_numbers_cure}
+
+% Figures span the full text width; \figw{x} gives x times the text width.
+\newcommand{\figw}[1]{#1\linewidth}
+\newenvironment{widefigure}{\begin{figure*}[pos=htbp]}{\end{figure*}}
+
+\begin{document}
+\let\WriteBookmarks\relax
+
+\shorttitle{Through-wall ultrasound in T-RTM}
+\shortauthors{R. Kini et al.}
+
+\title[mode=title]{What does through-wall ultrasound see during T-RTM? Filling, gap flow, solidification and detachment in \CampNShots{} shots}
+
+\author[inst1]{Rohan Kini}
+\cormark[1]
+\author[inst1]{Markus G. R. Sause}
+
+\affiliation[inst1]{
+    organization={Institute of Materials Resource Management (MRM), University of Augsburg},
+    addressline={Am Technologiezentrum 8},
+    city={Augsburg},
+    postcode={86159},
+    country={Germany}
+}
+
+\cortext[1]{Corresponding author}
+
+% CAS writes the abstract verbatim to main.abs and reads it back at \maketitle,
+% so the text must stay here (an \input inside does not work).
+\begin{abstract}
+\todo{Abstract, written last.}
+\end{abstract}
+
+\begin{keywords}
+Thermoplastic resin transfer moulding \sep
+Anionic polyamide 6 \sep
+In-mould ultrasound \sep
+Process monitoring \sep
+Dielectric analysis \sep
+Flow front
+\end{keywords}
+
+\maketitle
+
+\ifPrintLook\else\linenumbers\fi
+
+\todo{author list and order: co-authors from DLR (CosiMo) and MRM; DLR publication permission for the data}
+
+\input{sections/intro}
+\input{sections/setup}
+\input{sections/arrivals}
+\input{sections/filling}
+\input{sections/cure}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Acknowledgements}
+\todo{funding statement (CosiMo / MAI CC4, FORinFPRO); data provided by DLR}
+
+\IfFileExists{elsarticle-num-names.bst}{\bibliographystyle{elsarticle-num-names}}{\bibliographystyle{unsrtnat}}
+\bibliography{refs/COSIMO}
+
+\ifSupplement
+\clearpage
+\appendix
+\input{sections/supplement}
+\fi
+
+\ifParking
+\clearpage
+\input{sections/parking_lot}
+\fi
+
+\end{document}

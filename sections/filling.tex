@@ -1,0 +1,76 @@
+% Filling: gap-dependent filling mode, per-sensor offsets, gap-flow field (inference).
+% Taken from the analysis draft sec_reconstruction.tex (25 Nov), subsection "Arrival-time residuals are
+% systematic per sensor". The reconstruction parts went to Paper 4 (see parking_lot.tex).
+% Numbers: results/gen/cosimo_numbers_recon.tex.
+
+\section{Filling}
+\label{sec:filling}
+
+\todo{Rewrite as the filling section of Paper 3: (1) filling mode from transmission vs press gap (with
+\cref{fig:transmission}c), (2) per-sensor offsets as a reproducible phenomenon, (3) gap-flow field as inference,
+(4) LCMsim race-tracking variants ruled out (supplement), (5) one paragraph: offsets matter for reconstruction,
+see Paper 4.}
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{transmission_check}
+  \caption{Gate-resolved transmission at the bottom receivers. (a) Real transmission (Ch55, shot 1803\_2),
+  (b) broadband rise without a transmitted path (Ch54), (c) transmission onset vs start of press closing, per
+  receiver and preform.}
+  \label{fig:transmission}
+\end{widefigure}
+
+\subsection{Arrival-time offsets are systematic per sensor}
+\label{sec:filling:offsets}
+
+Fitted to the \ResidNshots{} shots, a gate-source travel-time model leaves an rms residual of
+\ResidRmsTotal~s. Of this, \ResidRmsOffsets~s is a per-sensor offset that is the same in every shot and only
+\ResidRmsScatter~s is scatter between shots. The offset pattern is spatially structured (Fig.~\ref{fig:offsets}):
+sensors on the $y<0$ side and on the flange couple much earlier than a front from the gate would reach them,
+sensors on the sandwich pad next to the gate later. The pattern is the same in the March and
+April campaigns (Spearman $\rho = \OffsetRhoCampaignsConst$), but its amplitude in April is about
+\OffsetSlopeConst{} times larger (rms \OffsetRmsAprilConst~s vs.\ \OffsetRmsMarchConst~s). The two campaigns
+differ in the press position at injection, i.e.\ the nominal gap above the preform: about \PressPosMarch~mm in
+March and \PressPosAprilMin--\PressPosAprilMax~mm in April. We read this as flow in the open gap between preform
+and upper mould half reaching parts of the mould wall ahead of impregnation, amplified by a wider gap. The gap
+geometry and gate details during injection are not documented; the following is therefore inference from the
+measurements.
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{campaign_offsets}
+  \caption{Per-sensor arrival offsets relative to a travel-time model from the gate. \todo{caption from the figure script}}
+  \label{fig:offsets}
+\end{widefigure}
+
+\begin{figure}[pos=htbp]
+  \centering
+  \includegraphics[width=\figw{1}]{offsets_campaigns}
+  \caption{Per-sensor offsets in March vs April. \todo{caption}}
+  \label{fig:offsets_campaigns}
+\end{figure}
+
+A speed field fitted jointly to all shots of a campaign, linear in the in-plane coordinates and with separate
+pad, wall and flange terms, gives the same trend in both campaigns, estimated independently: speed higher by a
+factor of \SpeedRatioXMarch{} (March) and \SpeedRatioXApril{} (April) per 50~cm towards the $+x$ end of the part,
+by \SpeedRatioYnegMarch{} (\SpeedRatioYnegApril{}) over 25~cm towards $y<0$, by \SpeedRatioFlangeMarch{}
+(\SpeedRatioFlangeApril{}) on the flange, and \SpeedRatioPadMarch{} (\SpeedRatioPadApril{}) times the pan speed
+on the pad. It reduces the in-sample misfit by \FieldLossGainPctMarch\,\% (March)
+and \FieldLossGainPctApril\,\% (April), consistent with a non-parallel gap, but it does not predict arrivals on
+held-out test days better than a constant speed (rms \CVrmseZonesMarch~s vs.\ \CVrmseConstMarch~s in March,
+\CVrmseZonesApril~s vs.\ \CVrmseConstApril~s in April; Fig.~\ref{fig:gapmodel}). Per-sensor offsets learned on
+the other days do (\CVrmseOffsetsMarch~s and \CVrmseOffsetsApril~s): most of the deviation is local.
+\todo{Check the direction of the x trend against the gate/runner side once known.}
+
+\begin{widefigure}
+  \centering
+  \includegraphics[width=\figw{1}]{gap_model}
+  \caption{Gap-flow speed field per campaign and held-out arrival error. \todo{caption}}
+  \label{fig:gapmodel}
+\end{widefigure}
+
+The far-end transmission receivers show the same campaign difference in the through-thickness wetting: in March
+the far end is wetted through the thickness during injection (\TxInjMarch{} of \TxNMarch{} receiver-shots, more
+than 5~s before press closing), in April only at or after press closing (\TxClosingApril{} of \TxNApril{});
+per shot, the mode correlates with the press position ($\rho = \TxRhoPressPos$). With a wide gap the resin spreads
+in the gap and is pushed through the preform only by the compression stroke.
